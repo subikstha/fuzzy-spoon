@@ -38,7 +38,7 @@ export default function MessageList({ messages }: MessageListProps) {
   }
 
   return (
-    <div className="message-list">
+    <div className="message-list" ref={containerRef} onScroll={handleScroll}>
       {messages.map((msg) => (
         <MessageBubble key={msg.id} message={msg} />
       ))}
