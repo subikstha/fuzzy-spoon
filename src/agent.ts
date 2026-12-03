@@ -1,14 +1,10 @@
 import { AIChatAgent } from "@cloudflare/ai-chat";
-import {
-  streamText,
-  convertToModelMessages,
-  stepCountIs,
-} from "ai";
-import { createOpenAI } from "@ai-sdk/openai";
+import { streamText, convertToModelMessages, stepCountIs } from "ai";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { tools } from "./tools";
 
 interface Env {
-  OPENAI_API_KEY: string;
+  GOOGLE_GENERATIVE_AI_API_KEY: string;
 }
 
 const SYSTEM_PROMPT = `You are a diagram design assistant. You help users create and modify diagrams on an Excalidraw canvas.
@@ -29,10 +25,12 @@ When the user asks to modify an element, use the modifyDiagram tool with the ele
 
 export class DesignAgent extends AIChatAgent<Env> {
   async onChatMessage() {
-    const openai = createOpenAI({ apiKey: this.env.OPENAI_API_KEY });
+    const google = createGoogleGenerativeAI({
+      apiKey: this.env.GOOGLE_GENERATIVE_AI_API_KEY,
+    });
 
     const result = streamText({
-      model: openai("gpt-5.4-mini"),
+      model: google("gemini-3.5-flash-lite"),
       system: SYSTEM_PROMPT,
       messages: await convertToModelMessages(this.messages),
       tools,

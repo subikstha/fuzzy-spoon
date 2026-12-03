@@ -12,6 +12,7 @@
     "agent": "node scripts/test-agent.mjs"
   },
   "dependencies": {
+    "@ai-sdk/google": "^3.0.0",
     "@ai-sdk/openai": "^3.0.50",
     "@cloudflare/ai-chat": "^0.3.2",
     "@excalidraw/excalidraw": "^0.18.0",
