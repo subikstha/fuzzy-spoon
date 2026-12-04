@@ -5,7 +5,11 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import Canvas from "./components/Canvas";
 import ChatPanel from "./components/chat/ChatPanel";
 import "./App.css";
-import { convertToExcalidrawElements } from "@excalidraw/excalidraw/index";
+import {
+  CaptureUpdateAction,
+  convertToExcalidrawElements,
+  newElementWith,
+} from "@excalidraw/excalidraw";
 
 const sessionId = crypto.randomUUID();
 
@@ -48,17 +52,41 @@ export default function App() {
             excalidrawAPI.updateScene({ elements });
             excalidrawAPI.scrollToContent(elements, { fitToContent: true });
           }
+        } else if (part.type === "tool-modifyDiagram") {
+          appliedToolCalls.current.add(part.toolCallId);
+          const output = part.output as {
+            elementId?: string;
+            updates?: Record<string, any>;
+          };
+
+          if (output?.elementId && output.updates) {
+            const current = excalidrawAPI.getSceneElements();
+            const next = current.map((el) => {
+              return el.id === output.elementId
+                ? newElementWith(el, output.updates as any)
+                : el;
+            });
+
+            excalidrawAPI.updateScene({
+              elements: next,
+              captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+            });
+          }
         }
       }
     }
-  });
+  }, [messages, excalidrawAPI]);
 
   return (
     <div className={`app ${theme}`}>
       <div className="canvas-container">
         <Canvas onApiReady={handleApiReady} onThemeChange={setTheme} />
       </div>
-      <ChatPanel />
+      <ChatPanel
+        messages={messages}
+        sendMessage={sendMessage}
+        status={status}
+      />
     </div>
   );
 }

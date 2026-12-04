@@ -30,7 +30,8 @@ export class DesignAgent extends AIChatAgent<Env> {
     });
 
     const result = streamText({
-      model: google("gemini-3.5-flash-lite"),
+      // model: google("gemini-3.5-flash-lite"),
+      model: google("gemini-4-hydrogen"),
       system: SYSTEM_PROMPT,
       messages: await convertToModelMessages(this.messages),
       tools,
