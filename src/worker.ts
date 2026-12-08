@@ -5,7 +5,10 @@ export { DesignAgent };
 
 interface Env {
   DesignAgent: DurableObjectNamespace;
-  GOOGLE_GENERATIVE_AI_API_KEY: string;
+  GOOGLE_GENERATIVE_AI_API_KEY?: string;
+  LOCAL_LLM_BASE_URL?: string;
+  LOCAL_LLM_MODEL?: string;
+  LOCAL_LLM_API_KEY?: string;
 }
 
 export default {
