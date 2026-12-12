@@ -33,7 +33,9 @@ function createModel(env: Env) {
       baseURL: env.LOCAL_LLM_BASE_URL,
       apiKey: env.LOCAL_LLM_API_KEY || "lm-studio",
     });
-    return localProvider.chat(env.LOCAL_LLM_MODEL || "qwen2.5-coder-3b-instruct");
+    return localProvider.chat(
+      env.LOCAL_LLM_MODEL || "qwen2.5-coder-3b-instruct",
+    );
   }
 
   const google = createGoogleGenerativeAI({

@@ -161,10 +161,10 @@ Below is a record of the exact edits made to configure this project for **LM Stu
 
 ### 3. `.dev.vars`
 - **What changed:**
-  - Appended `LOCAL_LLM_BASE_URL=http://127.0.0.1:1234/v1`, `LOCAL_LLM_MODEL=qwen2.5-coder-3b-instruct`, and `LOCAL_LLM_API_KEY=lm-studio`, while keeping the existing `GOOGLE_GENERATIVE_AI_API_KEY` line intact.
+  - Initially configured `LOCAL_LLM_BASE_URL`, `LOCAL_LLM_MODEL`, and `LOCAL_LLM_API_KEY` for LM Studio on `127.0.0.1:1234/v1`, then updated `.dev.vars` to point at **Ollama** running on a separate Linux laptop over Wi-Fi (`http://192.168.1.26:11434/v1` with `qwen3:4b-instruct-2507-q4_K_M` and `LOCAL_LLM_API_KEY=ollama`), keeping the LM Studio lines commented out and preserving the existing `GOOGLE_GENERATIVE_AI_API_KEY`.
 - **Why:**
-  - Cloudflare's local dev runtime (`@cloudflare/vite-plugin` / `workerd`) injects `.dev.vars` into `this.env`.
-  - Using `127.0.0.1` instead of `localhost` avoids Windows IPv6 (`::1`) vs. IPv4 (`127.0.0.1`) connection failures when LM Studio listens on IPv4.
+  - Cloudflare's local dev runtime (`@cloudflare/vite-plugin` / `workerd`) injects `.dev.vars` into `this.env`, so switching between LM Studio, remote LAN Ollama, and Gemini only requires editing `.dev.vars` (no TypeScript changes needed).
+  - Using `127.0.0.1` for same-machine servers avoids Windows IPv6 (`::1`) vs. IPv4 (`127.0.0.1`) connection failures; using the LAN IP (`192.168.1.26`) connects to the Linux Ollama host over Wi-Fi.
   - Preserving `GOOGLE_GENERATIVE_AI_API_KEY` lets you revert to Gemini at any time simply by commenting out the `LOCAL_LLM_*` lines.
 
 ### 4. `.dev.vars.example`
@@ -180,13 +180,31 @@ Below is a record of the exact edits made to configure this project for **LM Stu
 
 ---
 
-## 6. Hardware & LM Studio Setup Notes (GTX 1650 Ti — 4 GB VRAM)
+## 6. Hardware, Model Selection & Setup Notes
 
-- **Chosen model:** `qwen2.5-coder-3b-instruct` (`Q4_K_M` GGUF, ~1.9–2.2 GB weights) fits comfortably inside 4 GB VRAM alongside Windows display overhead and leaves room for the KV cache required by `src/tools.ts` schemas. *(Avoid standard `gemma3:4b`, which lacks native tool calling in Ollama, and avoid 1B–1.5B models for complex nested diagram schemas.)*
-- **LM Studio load settings:**
-  - **Context Length:** `4096`–`8192` (prevents KV-cache overflow into slow system RAM).
-  - **GPU Offload:** Max layers on GPU.
-  - **Flash Attention:** Enabled if available.
-- **LM Studio server settings:**
-  - Start the server on port **`1234`** (`http://127.0.0.1:1234`).
-  - Confirm the exact **API Model Identifier** under the **Developer** tab (or via `http://127.0.0.1:1234/v1/models`) and ensure `LOCAL_LLM_MODEL` in `.dev.vars` matches it.
+### Local Laptop (GTX 1650 Ti — 4 GB VRAM, LM Studio)
+- **Why `qwen2.5-coder` output raw JSON in chat:** `qwen2.5-coder-0.5b-instruct` and `qwen2.5-coder-3b-instruct` are tuned primarily for code completion rather than agentic tool calling, so they often dump raw JSON into chat text instead of emitting `<tool_call>` blocks.
+- **Better 3B–4B tool-calling options for 4 GB VRAM:**
+  - `Qwen3-4B-Instruct-2507` (`Q4_K_M`, ~2.5–2.7 GB weights) — non-thinking variant with strong native tool calling; clamp **Context Length = `4096`** and enable **Flash Attention**.
+  - `Qwen2.5-3B-Instruct` (non-coder, ~1.9–2.1 GB) or `Llama-3.2-3B-Instruct` (~2.0 GB) — more VRAM headroom for `8192` context, though weaker on complex multi-step nested schemas than Qwen3 4B.
+- **LM Studio tips:** Check for the **hammer icon ("Trained for tool use")**, set **Temperature = `0.1`–`0.2`**, start the server on port `1234`, and refresh `http://localhost:5173` after changing models so old raw-JSON turns aren't left in session history.
+
+### Remote Linux Laptop over Wi-Fi (GTX 1060 — 6 GB VRAM, Ollama)
+- **Chosen model:** `qwen3:4b-instruct-2507-q4_K_M` (~2.5 GB weights).
+  - Carries Ollama's `tools` capability (check with `ollama show qwen3:4b-instruct-2507-q4_K_M`).
+  - Runs in non-thinking mode (fast tool calls without `<think>` token delay).
+  - Noticeably stronger at nested Excalidraw schemas (`generateDiagram` / `modifyDiagram`) and multi-turn tool use than `llama-3.2-3b-instruct`, while leaving plenty of 6 GB VRAM headroom for an `8192` context window.
+  - *(Higher-IQ 7B alternative like `qwen2.5:7b` at ~4.7 GB is a tight fit on 6 GB VRAM and needs Flash Attention + `q8_0` KV cache to avoid spilling to system RAM.)*
+- **Linux `systemd` configuration (`sudo systemctl edit ollama.service`):**
+  ```ini
+  [Service]
+  Environment="OLLAMA_HOST=0.0.0.0:11434"
+  Environment="OLLAMA_CONTEXT_LENGTH=8192"
+  Environment="OLLAMA_FLASH_ATTENTION=1"
+  Environment="OLLAMA_KV_CACHE_TYPE=q8_0"
+  ```
+  Then run `sudo systemctl daemon-reload && sudo systemctl restart ollama` and allow TCP port `11434` in the Linux firewall (e.g., `sudo ufw allow 11434/tcp`).
+- **Verification:**
+  - From Windows PowerShell: `Invoke-RestMethod http://192.168.1.26:11434/api/tags`
+  - On Linux while generating: `ollama ps` (confirm **`100% GPU`** and **`8192`** context)
+  - On Windows: restart `npm run dev` after editing `.dev.vars` and refresh `http://localhost:5173`.
