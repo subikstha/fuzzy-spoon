@@ -1,9 +1,8 @@
 import { AIChatAgent } from "@cloudflare/ai-chat";
-import { streamText, convertToModelMessages, stepCountIs } from "ai";
+import { convertToModelMessages } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
-import { tools } from "./tools";
-import { SYSTEM_PROMPT } from "./system-prompt";
+import { streamAgent } from "./agent-core";
 
 interface Env {
   GOOGLE_GENERATIVE_AI_API_KEY?: string;
@@ -31,12 +30,9 @@ function createModel(env: Env) {
 
 export class DesignAgent extends AIChatAgent<Env> {
   async onChatMessage() {
-    const result = streamText({
+    const result = streamAgent({
       model: createModel(this.env),
-      system: SYSTEM_PROMPT,
       messages: await convertToModelMessages(this.messages),
-      tools,
-      stopWhen: stepCountIs(5),
     });
 
     return result.toUIMessageStreamResponse();
