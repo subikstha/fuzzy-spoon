@@ -7,6 +7,9 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { runAgent } from "../src/agent-core";
 import { buildMessages } from "./buildMessages";
 import { schemaScorer } from "./scorers/schema";
+import { labelKeywordScorer } from "./scorers/labelKeyword";
+import { preservationScorer } from "./scorers/preservation";
+import { structureScorer } from "./scorers/structure";
 
 // LOCAL_LLM_BASE_URL?: string;
 //   LOCAL_LLM_MODEL?: string;
@@ -39,5 +42,10 @@ Eval<any, any, any>("Diagram Agent", {
     });
     return { text: result.text, elements: result.elements };
   },
-  scores: [schemaScorer],
+  scores: [
+    schemaScorer,
+    labelKeywordScorer,
+    preservationScorer,
+    structureScorer,
+  ],
 });
