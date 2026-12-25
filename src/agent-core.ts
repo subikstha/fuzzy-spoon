@@ -114,6 +114,12 @@ interface AgentArgs {
   system?: string;
   maxSteps?: number;
   env?: any;
+  // Eval-only: the simulated initial canvas. The worker doesn't pass this —
+  // in production the live browser canvas is the source of truth, fetched on
+  // demand via the queryCanvas client tool. The eval has no browser, so it
+  // simulates one by seeding from this value and answering queryCanvas calls
+  // inline against the simulated state.
+  seedCanvas?: unknown[];
 }
 
 function buildSystem(

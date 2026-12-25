@@ -10,6 +10,9 @@ import { schemaScorer } from "./scorers/schema";
 import { labelKeywordScorer } from "./scorers/labelKeyword";
 import { preservationScorer } from "./scorers/preservation";
 import { structureScorer } from "./scorers/structure";
+import { boundArrowsScorer } from "./scorers/boundArrows";
+import { boundLabelsScorer } from "./scorers/boundLabels";
+import { connectivityScorer } from "./scorers/connectivity";
 
 // LOCAL_LLM_BASE_URL?: string;
 //   LOCAL_LLM_MODEL?: string;
@@ -35,10 +38,12 @@ Eval<any, any, any>("Diagram Agent", {
       expected: tc,
       metadata: { id: tc.id, difficulty: tc.difficulty, category: tc.category },
     })),
-  task: async (tc) => {
+  task: async (testCase) => {
     const result = await runAgent({
       model: llmAi.chat(process.env.LOCAL_LLM_MODEL as string),
-      messages: buildMessages(tc),
+      messages: buildMessages(testCase),
+      seedCanvas: testCase.seed?.elements ?? [],
+      env: { TAVILY_API_KEY: process.env.TAVILY_API_KEY },
     });
     return { text: result.text, elements: result.elements };
   },
@@ -47,5 +52,8 @@ Eval<any, any, any>("Diagram Agent", {
     labelKeywordScorer,
     preservationScorer,
     structureScorer,
+    connectivityScorer,
+    boundLabelsScorer,
+    boundArrowsScorer,
   ],
 });
