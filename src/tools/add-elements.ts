@@ -13,5 +13,5 @@ export const addElements = tool({
   inputSchema: z.object({
     elements: z.array(elementSchema),
   }),
-  strict: true, // If the provider supports strict mode, it will force it to provide valid inputs
+  //strict: true, // If the provider supports strict mode, it will force it to provide valid inputs
 });

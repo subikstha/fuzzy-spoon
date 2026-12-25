@@ -47,7 +47,7 @@ export class DesignAgent extends AIChatAgent<Env> {
     const result = streamAgent({
       model: createModel(this.env),
       messages: await convertToModelMessages(this.messages),
-      canvasState,
+      // canvasState,
     });
 
     return result.toUIMessageStreamResponse();
