@@ -10,6 +10,7 @@ export function makeSearchKnowledge(env: any) {
         .string()
         .describe("Natural language query describing what you need to know"),
     }),
+    // NOTE: The query description should be improved and also in the execute function, alongside the query, the user query can also be passed along according to scott
     execute: async ({ query }) => {
       try {
         const index = getIndex(env);
