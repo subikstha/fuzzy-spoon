@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { useAgent } from "agents/react";
 import { useAgentChat } from "agents/ai-react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
@@ -25,6 +25,26 @@ export default function App() {
 
   const agent = useAgent({ agent: "design-agent", name: sessionId });
   const { messages, sendMessage, status } = useAgentChat({ agent });
+
+  // Wrap sendMessage so every outgoing user message also carries a snapshot
+  // of the current canvas state in a data-canvas-state part. The worker
+  // reads this off the latest user message and serializes it into the
+  // system prompt. This is the lesson 6 transport for canvas awareness; a
+  // later lesson will replace it with a client side tool the agent can
+  // call directly when it actually needs the info.
+  const sendWithCanvas = useMemo(
+    () => (msg: { role: "user"; parts: { type: "text"; text: string }[] }) => {
+      const elements = excalidrawAPI?.getSceneElements() ?? [];
+      sendMessage({
+        ...msg,
+        parts: [
+          ...msg.parts,
+          { type: "data-canvas-state", data: { elements } } as never,
+        ],
+      });
+    },
+    [sendMessage, excalidrawAPI],
+  );
 
   useEffect(() => {
     if (!excalidrawAPI) return;
@@ -84,7 +104,7 @@ export default function App() {
       </div>
       <ChatPanel
         messages={messages}
-        sendMessage={sendMessage}
+        sendMessage={sendWithCanvas}
         status={status}
       />
     </div>

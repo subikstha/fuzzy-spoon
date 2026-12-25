@@ -1,8 +1,9 @@
 import { AIChatAgent } from "@cloudflare/ai-chat";
-import { convertToModelMessages } from "ai";
+import { convertToModelMessages, type UIMessage } from "ai";
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import { streamAgent } from "./agent-core";
+import { ExcalidrawElement } from "./schemas";
 
 interface Env {
   GOOGLE_GENERATIVE_AI_API_KEY?: string;
@@ -28,11 +29,24 @@ function createModel(env: Env) {
   return google("gemini-3.5-flash-lite");
 }
 
+type CanvasStatePart = { type: "data-canvas-state"; data: { elements: any[] } };
+
+function extractCanvasState(messages: UIMessage[]): ExcalidrawElement[] {
+  const last = messages.at(-1);
+  const part = last?.parts.find(
+    (p): p is CanvasStatePart =>
+      (p as { type?: string }).type === "data-canvas-state",
+  );
+  return part?.data.elements ?? [];
+}
+
 export class DesignAgent extends AIChatAgent<Env> {
   async onChatMessage() {
+    const canvasState = extractCanvasState(this.messages);
     const result = streamAgent({
       model: createModel(this.env),
       messages: await convertToModelMessages(this.messages),
+      canvasState,
     });
 
     return result.toUIMessageStreamResponse();

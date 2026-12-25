@@ -17,6 +17,7 @@
     "@ai-sdk/openai": "^3.0.50",
     "@cloudflare/ai-chat": "^0.3.2",
     "@excalidraw/excalidraw": "^0.18.0",
+    "@toon-format/toon": "^2.1.0",
     "agents": "^0.9.0",
     "ai": "^6.0.146",
     "react": "^19.0.0",
