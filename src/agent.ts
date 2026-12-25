@@ -32,11 +32,12 @@ function createModel(env: Env) {
 type CanvasStatePart = { type: "data-canvas-state"; data: { elements: any[] } };
 
 function extractCanvasState(messages: UIMessage[]): ExcalidrawElement[] {
-  const last = messages.at(-1);
+  const last = messages.at(-1); // The last message on the array is always the user message when the message comes to the agent
   const part = last?.parts.find(
     (p): p is CanvasStatePart =>
       (p as { type?: string }).type === "data-canvas-state",
   );
+  console.log("This is the canvas-state part", part);
   return part?.data.elements ?? [];
 }
 

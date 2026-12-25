@@ -39,12 +39,15 @@ export default function App() {
         ...msg,
         parts: [
           ...msg.parts,
-          { type: "data-canvas-state", data: { elements } } as never,
+          { type: "data-canvas-state", data: { elements } } as never, // This what we are putting, so that the LLM sees the elements in the data-canvas-state
         ],
       });
     },
     [sendMessage, excalidrawAPI],
   );
+  // NOTE: We are sending each message with the raw canvas but also putting it in the system prompt as TOON
+  // NOTE: This sendWithCanvas is what is used to send the canvas along with whatever new message the user sends to the agent
+  // NOTE: The last thing that we need to do is take the canvas from the 'data-canvas-part' and pass it into the agent and that will complete the transformation
 
   useEffect(() => {
     if (!excalidrawAPI) return;
