@@ -113,6 +113,7 @@ interface AgentArgs {
   canvasState?: ExcalidrawElement[];
   system?: string;
   maxSteps?: number;
+  env?: any;
 }
 
 function buildSystem(
@@ -128,12 +129,13 @@ export function streamAgent({
   canvasState,
   system = SYSTEM_PROMPT,
   maxSteps = 5,
+  env,
 }: AgentArgs) {
   return streamText({
     model,
     system: buildSystem(system, canvasState),
     messages,
-    tools: buildTools(),
+    tools: buildTools(env),
     stopWhen: stepCountIs(maxSteps),
   });
 }
@@ -144,12 +146,13 @@ export async function runAgent({
   canvasState,
   system = SYSTEM_PROMPT,
   maxSteps = 5,
+  env,
 }: AgentArgs) {
   const result = await generateText({
     model,
     system: buildSystem(system, canvasState),
     messages,
-    tools: buildTools(),
+    tools: buildTools(env),
     stopWhen: stepCountIs(maxSteps),
   });
 

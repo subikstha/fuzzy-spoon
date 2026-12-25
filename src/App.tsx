@@ -71,6 +71,7 @@ export default function App() {
         const { elements } = toolCall.input as {
           elements: Record<string, unknown>[];
         };
+        console.log("Elements", elements);
         // Strip null fields before handing to convertToExcalidrawElements.
         // Our nullable schema forces the model to send every field, but
         // Excalidraw expects undefined (not null) for "use the default."

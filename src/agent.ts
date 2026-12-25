@@ -10,6 +10,7 @@ interface Env {
   LOCAL_LLM_BASE_URL?: string;
   LOCAL_LLM_MODEL?: string;
   LOCAL_LLM_API_KEY?: string;
+  TAVILY_API_KEY?: string;
 }
 
 function createModel(env: Env) {
@@ -47,6 +48,7 @@ export class DesignAgent extends AIChatAgent<Env> {
     const result = streamAgent({
       model: createModel(this.env),
       messages: await convertToModelMessages(this.messages),
+      env: { TAVILY_API_KEY: this.env.TAVILY_API_KEY },
       // canvasState,
     });
 
