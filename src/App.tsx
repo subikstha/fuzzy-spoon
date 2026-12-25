@@ -31,7 +31,6 @@ export default function App() {
     useState<ExcalidrawImperativeAPI | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
 
-  const appliedToolCalls = useRef(new Set());
   const excalidrawAPIRef = useRef<ExcalidrawImperativeAPI | null>(null);
   // NOTE: This ref according to Scott is like to make the canvas ready
 

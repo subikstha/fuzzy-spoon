@@ -63,6 +63,7 @@ Spelling out what NOT to do works on language models. These are the failure mode
 - Do NOT place two elements at the same coordinates.
 - Do NOT skip the layout grid because you "feel" the diagram needs custom positions.
 - Do NOT respond with text without making a tool call when the user asked for a diagram.
+- Do NOT try to make triangles because excalidraw can't do that, so tell the user that you can't do that.
 
 # Behavioral guidelines
 
